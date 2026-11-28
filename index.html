@@ -26,6 +26,9 @@
 <body>
 <a class="skip" href="#projects">주요 프로젝트 바로가기</a>
 
+<!-- 왼쪽 역량 티커 — 큰 화면(1440px+)에서만 보이는 배경 장식. 자세한 동작은 하단 스크립트/주석 참고 -->
+<div class="skillwall" id="skillwall" aria-hidden="true"><ul class="skillwall__track" id="skillwallTrack"></ul></div>
+
 <header class="nav nav--bordered" id="nav">
   <div class="container nav__inner">
     <a class="brand" href="./index.html" aria-label="이정현 포트폴리오 홈" aria-current="page">
@@ -53,7 +56,7 @@
       <div class="intro__text">
         <img class="intro__avatar" src="./assets/profile-cutout.webp" alt="" aria-hidden="true" />
 
-        <!-- 1행의 역량 단어는 아래 스크립트의 SKILLS 배열에서 무작위로 바뀐다 -->
+        <!-- 1행의 역량 단어는 위 skillwall(왼쪽 티커)과 같은 순서로 바뀐다 — SKILLS 배열은 하단 스크립트 참고 -->
         <h1 class="intro__title">
           <span class="line"><span class="rotator" id="skillRotator" aria-hidden="true"><span class="rotator__word">스프레드시트 자동화</span></span><span class="rotator__suffix" aria-hidden="true">도</span><span class="sr-only">무엇이든</span></span>
           <span class="line">일단 부딪혀보는 기획자 <span class="name">이정현</span>입니다.</span>
@@ -305,48 +308,77 @@
 <script>
 /*
 ================================================================================
-  로그라인 역량 단어 — SKILLS 중 하나를 무작위로(직전과 겹치지 않게) 보여준다
+  로그라인 역량 단어 + 왼쪽 역량 티커(skillwall) — 같은 SKILLS 배열, 같은 순서로 동기화된다
+
+  동작 : 왼쪽 리스트(1440px+ 전용 배경 장식) 12개 문구가 일정 간격마다 전부 한 칸씩
+  위로 밀려 올라간다. "현재" 자리(위에서 세 번째 줄)에 올라온 문구는 색이 바뀌는 게
+  아니라 오른쪽(헤드라인 쪽)으로 튀어나가며 그대로 사라지고, 바로 그 문구가 헤드라인의
+  파란 단어로 전환된다 — "방금 저기서 튀어나와 메인으로 온 것"처럼 보이게 하는 연출.
 ================================================================================
 */
 (function () {
-  var el = document.getElementById('skillRotator');
-  if (!el) return;
+  var rotEl = document.getElementById('skillRotator');
+  if (!rotEl) return;
   var SKILLS = [
     '스프레드시트 자동화', 'VBA 매크로', '데이터 테이블 설계', '시스템 설계',
     'UI 플로우', 'Figma 프로토타입', '바이브 코딩', 'Unity 구현',
     '밸런스 설계', 'VFX 제작', 'PV 제작', 'AI 리소스 생성'
   ];
+  var N = SKILLS.length;
   var INTERVAL_MS = 2600;
-  var word = el.querySelector('.rotator__word');
+  var ROW = 58;        // .skillwall__track li 높이와 동일해야 함
+  var ACTIVE_ROW = 2;  // "현재" 자리 — 위에서 세 번째 줄
+  var POKE_X = 26;      // 현재 자리에 온 문구가 오른쪽으로 튀어나가며 사라지는 거리(px)
+
+  var word = rotEl.querySelector('.rotator__word');
   var current = word.textContent;
 
-  function fit() { el.style.width = word.offsetWidth + 'px'; }
+  function fit() { rotEl.style.width = word.offsetWidth + 'px'; }
   fit();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   window.addEventListener('resize', fit, { passive: true });
   // 화면 높이에 따라 글자 크기가 바뀌므로, 제목 크기가 변하면 단어 폭을 다시 잰다
-  if ('ResizeObserver' in window) new ResizeObserver(fit).observe(el.parentNode.parentNode);
+  if ('ResizeObserver' in window) new ResizeObserver(fit).observe(rotEl.parentNode.parentNode);
+
+  // 왼쪽 티커 — slot[i] = SKILLS[i]가 지금 서 있는 줄(0=맨 위 … N-1=맨 아래).
+  // 헤드라인 초기값(스프레드시트 자동화 = SKILLS[0])과 맞도록 ACTIVE_ROW에서 시작하게 배치한다
+  var track = document.getElementById('skillwallTrack');
+  var slot = SKILLS.map(function (_, i) { return (i + ACTIVE_ROW) % N; });
+  var lis = [];
+  if (track) {
+    track.style.setProperty('--row', ROW + 'px');
+    SKILLS.forEach(function (s) {
+      var li = document.createElement('li');
+      li.textContent = s;
+      track.appendChild(li);
+    });
+    lis = track.querySelectorAll('li');
+  }
+  function paintWall() {
+    if (!lis.length) return;
+    lis.forEach(function (li, i) {
+      var active = slot[i] === ACTIVE_ROW;
+      li.style.transform = 'translate(' + (active ? POKE_X : 0) + 'px,' + (slot[i] * ROW) + 'px)';
+      li.classList.toggle('is-active', active);
+    });
+  }
+  paintWall();
 
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  function pick() {
-    var next;
-    do { next = SKILLS[Math.floor(Math.random() * SKILLS.length)]; } while (next === current);
-    return next;
-  }
-  function swap() {
-    var nextText = pick();
+  function swapHeadlineTo(nextText) {
+    if (nextText === current) return;
     var incoming = document.createElement('span');
     incoming.className = 'rotator__word is-in';
     incoming.textContent = nextText;
     incoming.style.position = 'absolute';
     incoming.style.left = '0';
     incoming.style.top = '0';
-    el.appendChild(incoming);
+    rotEl.appendChild(incoming);
     void incoming.offsetWidth;
     word.classList.add('is-out');
     incoming.classList.remove('is-in');
-    el.style.width = incoming.offsetWidth + 'px';
+    rotEl.style.width = incoming.offsetWidth + 'px';
     var old = word;
     window.setTimeout(function () {
       old.remove();
@@ -358,10 +390,16 @@
     word = incoming;
     current = nextText;
   }
-  var timer = window.setInterval(swap, INTERVAL_MS);
+
+  function tick() {
+    slot = slot.map(function (s) { return (s - 1 + N) % N; });
+    paintWall();
+    swapHeadlineTo(SKILLS[slot.indexOf(ACTIVE_ROW)]);
+  }
+  var timer = window.setInterval(tick, INTERVAL_MS);
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { window.clearInterval(timer); timer = null; }
-    else { fit(); if (!timer) timer = window.setInterval(swap, INTERVAL_MS); }
+    else { fit(); if (!timer) timer = window.setInterval(tick, INTERVAL_MS); }
   });
 })();
 

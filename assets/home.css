@@ -9,6 +9,38 @@
   background:var(--home-bg);
 }
 
+/* ══════════════ 왼쪽 역량 티커(skillwall) ══════════════
+   이력서·자기소개서의 왼쪽 따라다니는 목차(.rtoc, assets/resume.css)와 같은 좌표·같은
+   1440px 기준을 그대로 쓰지만, 저건 화면에 고정된 목차고 이건 아니라서(position:fixed가
+   아니라 absolute) 스크롤하면 페이지와 같이 그냥 흘러간다. 가로 폭은 묶어두지 않아서
+   글자가 길면 본문 쪽으로 그대로 넘어간다 — 실제 헤드라인·이력 리스트 글자가 그 위를
+   덮기 때문에 읽기에는 지장이 없다(아래 z-index 조정 참고).
+   주의: positioned 조상을 일부러 두지 않았다 — .home 에 position:relative 를 주면
+   .home 자신의 배경이 페인트 순서상 이 티커보다 나중에(위에) 그려져 버려서 통째로
+   가려진다(비포지션 배경은 z-index:auto/0 포지션 요소보다 항상 먼저 그려지는데, .home
+   이 포지션 요소가 되는 순간 그 규칙에서 빠져나가 버리기 때문). 조상 없이 두면 뷰포트
+   기준으로 자연스럽게 .home 배경보다 위, 실제 텍스트보다는 아래에 그려진다 */
+.skillwall{display:none;}
+@media (min-width:1440px){
+  .skillwall{
+    display:block;position:absolute;z-index:0;pointer-events:none;
+    top:calc(var(--nav-h) + 96px);
+    --tw:clamp(112px,calc((100vw - var(--page)) / 2 - 24px),176px);
+    left:max(12px,calc((100vw - var(--page)) / 2 + 4px - var(--tw)));
+  }
+}
+.skillwall__track{position:relative;height:calc(12 * var(--row,58px));}
+.skillwall__track li{
+  list-style:none;position:absolute;left:0;top:0;
+  font-size:clamp(24px,2.6vw,36px);font-weight:800;line-height:1.05;letter-spacing:-.6px;
+  color:rgba(8,9,10,.22);white-space:nowrap; /* 파스텔 배경 위에서도 보이도록 --cloud보다 진하게 */
+  transition:transform .6s cubic-bezier(.4,0,.2,1),opacity .5s ease;
+}
+/* "현재" 자리에 온 문구는 색이 바뀌는 게 아니라 오른쪽(헤드라인 쪽)으로 튀어나가며
+   그대로 사라진다 — 그 문구는 헤드라인에서 파란색으로 떠 있으니 "방금 저기서 튀어나와
+   메인으로 온 것"처럼 보인다 */
+.skillwall__track li.is-active{opacity:0;}
+
 /* 홈 상단 리본메뉴도 첫 화면과 같은 파스텔 배경 — 경계선 없이 한 면으로 이어지게 */
 :root{--home-bg:#f2f6fc;}
 #nav{background:var(--home-bg);box-shadow:none;}
@@ -30,6 +62,7 @@
 
 /* 로그라인 — 1행: [역량]도 / 2행: 일단 부딪혀보는 기획자 이정현입니다. */
 .intro__title{
+  position:relative;z-index:1; /* 왼쪽 역량 티커(.skillwall, z-index:0)보다 위에 그려지게 */
   margin-top:0;
   font-size:clamp(28px,4.4vw,48px);line-height:1.22;letter-spacing:-1.2px;
   font-weight:700;color:var(--ink);
@@ -55,7 +88,7 @@
 .rotator__suffix{color:var(--ink);}
 
 /* 프로젝트 이력 */
-.history{margin-top:clamp(28px,4vh,40px);max-width:680px;}
+.history{position:relative;z-index:1;margin-top:clamp(28px,4vh,40px);max-width:680px;}
 .history__label{
   font-size:12px;font-weight:600;letter-spacing:.4px;color:var(--muted);
   padding-bottom:10px;border-bottom:1px solid var(--ink);
@@ -101,7 +134,7 @@
 
 /* 사진 — 배경을 지운 누끼 사진을 버튼 줄 위에 그대로 세운다 */
 .intro__photo{
-  display:none;position:relative;
+  display:none;position:relative;z-index:1;
   justify-self:end;width:100%;
   margin-bottom:-1px; /* 버튼 줄과 맞닿게 */
 }
@@ -114,6 +147,7 @@
 
 /* 모바일 전용 작은 사진 — 제목 옆 */
 .intro__avatar{
+  position:relative;z-index:1;
   display:block;width:72px;height:72px;border-radius:50%;
   object-fit:cover;object-position:center 4%;
   background:rgba(53,104,172,.10);margin:0 0 16px;
@@ -152,7 +186,7 @@
 @media (min-width:768px){ .docbtn{min-height:60px;} }
 
 /* ══════════════ 프로젝트 캐러셀 ══════════════ */
-.showcase{margin-top:clamp(36px,6vh,56px);}
+.showcase{position:relative;z-index:1;margin-top:clamp(36px,6vh,56px);}
 .showcase__head{
   display:flex;align-items:baseline;justify-content:space-between;gap:12px;
   margin-bottom:14px;
