@@ -57,6 +57,7 @@ body{
   word-break:keep-all;
   overflow-wrap:break-word;
   -webkit-tap-highlight-color:transparent;
+  overflow-x:hidden; /* 100vw 전체폭 배경(예: .danyeo-hero)이 세로 스크롤바 폭만큼 화면 밖으로 삐져나가 가로 스크롤이 생기는 것을 막음 */
 }
 img,svg{max-width:100%;display:block;}
 h1,h2,h3,h4,p,ul,ol,dl,dd,figure{margin:0;}
