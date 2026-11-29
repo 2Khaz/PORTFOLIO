@@ -1525,7 +1525,8 @@
   if (!nav || !hero) return;
   var ticking = false;
 
-  function isActive() { return location.hash === '#danyeogayong'; }
+  /* 보스 전투 등 세부 구간 링크(#danyeogayong-xxx)로 들어왔을 때도 같은 프로젝트이므로 포함 */
+  function isActive() { return /^#danyeogayong(-|$)/.test(location.hash); }
 
   function update() {
     ticking = false;
