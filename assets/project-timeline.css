@@ -313,7 +313,11 @@
 .danyeo-hero__video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .danyeo-hero__scrim {
   position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(180deg, rgba(0,0,0,.05) 0%, rgba(0,0,0,.18) 42%, rgba(0,0,0,.8) 100%);
+  /* 메뉴가 얹히는 맨 위 띠는 영상 밝기와 무관하게 늘 읽히도록 고정 높이로 따로 어둡게,
+     그 아래는 기존처럼 전체 높이 기준 그라데이션 */
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.6) 0, rgba(0,0,0,0) 130px),
+    linear-gradient(180deg, rgba(0,0,0,.05) 0%, rgba(0,0,0,.18) 42%, rgba(0,0,0,.8) 100%);
 }
 /* 목록으로 돌아가기 — 영상 위에 얹는 버튼(기존 .project-back 텍스트 링크 대신) */
 .danyeo-hero__back {
@@ -359,7 +363,7 @@
 .nav.is-transparent {
   background: transparent; box-shadow: none;
 }
-.nav.is-transparent .brand__name { color: #fff; }
-.nav.is-transparent .doctabs a { color: rgba(255,255,255,.82); }
+.nav.is-transparent .brand__name { color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6), 0 1px 2px rgba(0,0,0,.4); }
+.nav.is-transparent .doctabs a { color: rgba(255,255,255,.88); text-shadow: 0 1px 3px rgba(0,0,0,.6), 0 1px 2px rgba(0,0,0,.4); }
 .nav.is-transparent .doctabs a:hover { background: rgba(255,255,255,.14); color: #fff; }
 .nav.is-transparent .doctabs a[aria-current="page"] { background: rgba(255,255,255,.2); color: #fff; }
