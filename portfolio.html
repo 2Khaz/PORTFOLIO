@@ -965,18 +965,30 @@
 
     <section class="project-history__project" id="danyeogayong" tabindex="-1" aria-labelledby="danyeogayong-title">
       <a class="project-back" href="#project-list">← 포트폴리오 목록</a>
-      <!-- PV — 대문 첫 화면만큼 크게. TODO: 실제 PV 영상이 준비되면 src·poster 교체 (현재는 플레이 영상 임시) -->
-      <figure class="pv">
-        <video class="pv__video" src="./assets/video/danyeogayong-pv.mp4" poster="./assets/hero/danyeogayong-poster.jpg" controls playsinline muted loop preload="metadata" aria-label="다녀가용 PV"></video>
-      </figure>
-      <!-- 출시 링크 — TODO: itch.io 실제 주소로 교체 -->
-      <div class="pv-links">
-        <a class="btn btn--filled pv-links__btn" href="#" target="_blank" rel="noopener" data-todo="itch">itch.io에서 플레이 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
-        <span class="btn btn--outline pv-links__btn is-soon" aria-disabled="true">Steam 출시 준비중</span>
-      </div>
+
+      <!-- 다녀가용 전용 임시 히어로 — 대문 첫 화면과 같은 방식(영상 배경 + 텍스트·버튼 오버레이).
+           PV → 플레이 영상 순서로 자동 재생하며 순환(끝나면 다음 영상, 끝까지 가면 처음으로).
+           다른 프로젝트는 기존 .pv 프레임 방식 그대로 둔다 — 이 프로젝트만 시험 적용 -->
+      <section class="danyeo-hero" aria-label="다녀가용 소개 영상">
+        <div class="danyeo-hero__bg" aria-hidden="true">
+          <video class="danyeo-hero__video" id="danyeoHeroVideo" muted playsinline preload="auto" poster="./assets/hero/danyeogayong-poster.jpg"></video>
+        </div>
+        <div class="danyeo-hero__scrim" aria-hidden="true"></div>
+        <div class="danyeo-hero__inner">
+          <h1 class="danyeo-hero__title" id="danyeogayong-title">다녀가용</h1>
+          <p class="danyeo-hero__role">성장·보스 기획 · 그래픽과 사운드 검수 · QA 설계</p>
+          <div class="danyeo-hero__actions">
+            <a class="btn btn--filled danyeo-hero__btn" href="https://mullet9711.itch.io/dragon-was-here" target="_blank" rel="noopener">itch.io에서 플레이 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+            <span class="btn btn--outline danyeo-hero__btn is-soon" aria-disabled="true">Steam 출시 준비중</span>
+          </div>
+          <a class="danyeo-hero__cue" href="#danyeogayong-game-data">
+            작업 내역 보기
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg>
+          </a>
+        </div>
+      </section>
+
       <header class="project-history__heading">
-        <h1 class="h2" id="danyeogayong-title">다녀가용</h1>
-        <p class="project-history__role">성장·보스 기획 · 그래픽과 사운드 검수 · QA 설계</p>
         <p class="lead">성장 수치와 보스 규칙을 비교하고, 그래픽과 사운드 제작 기준을 실제 사용 장면에 맞춰 구체화했습니다.</p>
       </header>
       <nav class="project-stages" aria-label="작업 단계 바로가기">
@@ -1463,6 +1475,40 @@
   window.addEventListener('hashchange', function () { window.setTimeout(sync, 30); });
   window.addEventListener('load', sync);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) sync(); });
+  sync();
+})();
+</script>
+<script>
+/* 다녀가용 전용 히어로 배경 영상 — PV → 플레이 영상 순서로 재생하다 끝나면 다음 영상으로,
+   마지막까지 가면 처음(PV)부터 다시 순환한다. 위 .pv__video 동기화와 같은 패턴으로
+   상세가 열려 있을 때만, 그리고 탭이 보일 때만 재생한다 */
+(function () {
+  var video = document.getElementById('danyeoHeroVideo');
+  if (!video) return;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var SOURCES = ['./assets/video/danyeogayong-pv.mp4', './assets/video/danyeogayong-gameplay.mp4'];
+  var i = 0;
+
+  function loadCurrent() { video.src = SOURCES[i]; video.load(); }
+  loadCurrent();
+
+  function isOpen() {
+    var sec = video.closest('.project-history__project');
+    return sec && getComputedStyle(sec).display !== 'none';
+  }
+  function sync() {
+    if (isOpen() && !reduce && !document.hidden) video.play().catch(function () {});
+    else video.pause();
+  }
+  video.addEventListener('ended', function () {
+    i = (i + 1) % SOURCES.length;
+    loadCurrent();
+    sync();
+  });
+
+  window.addEventListener('hashchange', function () { window.setTimeout(sync, 30); });
+  window.addEventListener('load', sync);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) sync(); else video.pause(); });
   sync();
 })();
 </script>
