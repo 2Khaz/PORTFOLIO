@@ -964,16 +964,20 @@
     </section>
 
     <section class="project-history__project" id="danyeogayong" tabindex="-1" aria-labelledby="danyeogayong-title">
-      <a class="project-back" href="#project-list">← 포트폴리오 목록</a>
-
       <!-- 다녀가용 전용 임시 히어로 — 대문 첫 화면과 같은 방식(영상 배경 + 텍스트·버튼 오버레이).
            PV → 플레이 영상 순서로 자동 재생하며 순환(끝나면 다음 영상, 끝까지 가면 처음으로).
+           목록으로 돌아가는 링크도 버튼으로 바꿔 영상 위에 얹는다(위에 따로 줄을 두면
+           그만큼 화면이 아래로 밀려서 꽉 차 보이지 않으므로).
            다른 프로젝트는 기존 .pv 프레임 방식 그대로 둔다 — 이 프로젝트만 시험 적용 -->
       <section class="danyeo-hero" aria-label="다녀가용 소개 영상">
         <div class="danyeo-hero__bg" aria-hidden="true">
           <video class="danyeo-hero__video" id="danyeoHeroVideo" muted playsinline preload="auto" poster="./assets/hero/danyeogayong-poster.jpg"></video>
         </div>
         <div class="danyeo-hero__scrim" aria-hidden="true"></div>
+        <a class="danyeo-hero__back" href="#project-list">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          포트폴리오 목록
+        </a>
         <div class="danyeo-hero__inner">
           <h1 class="danyeo-hero__title" id="danyeogayong-title">다녀가용</h1>
           <p class="danyeo-hero__role">성장·보스 기획 · 그래픽과 사운드 검수 · QA 설계</p>
