@@ -19,7 +19,7 @@
 <body>
 <a class="skip" href="#main">본문 바로가기</a>
 
-<header class="nav nav--bordered">
+<header class="nav nav--bordered" id="nav">
   <div class="container nav__inner">
     <a class="brand" href="./index.html" aria-label="이정현 포트폴리오 홈">
       <span class="brand__mark" aria-hidden="true">
@@ -1514,6 +1514,37 @@
   window.addEventListener('load', sync);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) sync(); else video.pause(); });
   sync();
+})();
+</script>
+<script>
+/* 다녀가용 히어로 — 예전 대문처럼 히어로 영역 안에서는 리본메뉴를 투명하게,
+   벗어나면(스크롤) 다시 흰 배경으로. 다녀가용이 열려 있을 때만 동작한다 */
+(function () {
+  var nav = document.getElementById('nav');
+  var hero = document.querySelector('.danyeo-hero');
+  if (!nav || !hero) return;
+  var ticking = false;
+
+  function isActive() { return location.hash === '#danyeogayong'; }
+
+  function update() {
+    ticking = false;
+    if (!isActive()) { nav.classList.remove('is-transparent', 'is-solid'); return; }
+    var threshold = hero.offsetHeight - nav.offsetHeight - 8;
+    var atTop = window.pageYOffset < threshold;
+    nav.classList.toggle('is-transparent', atTop);
+    nav.classList.toggle('is-solid', !atTop);
+  }
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(update);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  window.addEventListener('hashchange', function () { window.setTimeout(update, 30); });
+  window.addEventListener('load', update);
+  update();
 })();
 </script>
 </body>

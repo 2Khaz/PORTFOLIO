@@ -298,9 +298,12 @@
 .danyeo-hero {
   position: relative; overflow: hidden; isolation: isolate;
   width: 100vw; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw);
-  /* 대문 첫 화면과 같은 방식 — 내비 아래 화면을 꽉 채운다 */
-  min-height: calc(100vh - var(--nav-h));
-  min-height: calc(100svh - var(--nav-h));
+  /* 리본메뉴(sticky, z-index 높음) 아래로 깔리도록 그만큼 끌어올린다 —
+     메뉴가 투명해지면 영상이 메뉴 뒤까지 그대로 보인다 */
+  margin-top: calc(-1 * (var(--nav-h) + 42px));
+  /* 대문 첫 화면과 같은 방식 — 화면 전체를 꽉 채운다(메뉴 높이만큼 더해서 보정) */
+  min-height: calc(100vh);
+  min-height: calc(100svh);
   display: flex; align-items: flex-end;
   padding: 0 20px clamp(28px, 5vh, 56px);
   color: #fff;
@@ -314,7 +317,8 @@
 }
 /* 목록으로 돌아가기 — 영상 위에 얹는 버튼(기존 .project-back 텍스트 링크 대신) */
 .danyeo-hero__back {
-  position: absolute; top: 20px; left: 20px; z-index: 1;
+  /* 리본메뉴가 이 위를 투명하게 덮으므로, 메뉴 높이만큼 내려서 메뉴와 겹치지 않게 함 */
+  position: absolute; top: calc(var(--nav-h) + 14px); left: 20px; z-index: 1;
   display: inline-flex; align-items: center; gap: 6px;
   padding: 9px 14px; border-radius: 999px;
   background: rgba(0,0,0,.4); border: 1.5px solid rgba(255,255,255,.7);
@@ -324,7 +328,7 @@
 }
 .danyeo-hero__back svg { width: 15px; height: 15px; flex: none; }
 .danyeo-hero__back:hover { background: rgba(0,0,0,.56); border-color: #fff; }
-@media (min-width: 768px) { .danyeo-hero__back { top: 24px; left: 32px; } }
+@media (min-width: 768px) { .danyeo-hero__back { top: calc(var(--nav-h) + 18px); left: 32px; } }
 .danyeo-hero__inner { position: relative; width: 100%; max-width: var(--page); margin: 0 auto; }
 .danyeo-hero__title { font-size: clamp(28px, 5.4vw, 46px); line-height: 1.18; letter-spacing: -.8px; font-weight: 700; color: #fff; }
 .danyeo-hero__role { margin-top: 10px; font-size: clamp(14px, 1.8vw, 16px); color: rgba(255,255,255,.86); font-weight: 600; }
@@ -342,10 +346,20 @@
 @keyframes danyeoHeroBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
 .danyeo-hero + .project-history__heading { margin-top: 36px; }
 @media (max-width: 767px) {
-  .danyeo-hero { min-height: calc(100vh - var(--nav-h)); min-height: calc(100svh - var(--nav-h)); }
+  .danyeo-hero { min-height: 100vh; min-height: 100svh; }
   .danyeo-hero__actions { flex-direction: column; }
   .danyeo-hero__btn { min-width: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .danyeo-hero__cue svg { animation: none; }
 }
+
+/* 다녀가용 히어로 위에서는 리본메뉴를 투명하게 — 영상이 메뉴 뒤까지 그대로 보이게.
+   히어로를 벗어나면(스크롤) 원래 흰 배경으로 자연스럽게 전환(아래 스크립트가 토글) */
+.nav.is-transparent {
+  background: transparent; box-shadow: none;
+}
+.nav.is-transparent .brand__name { color: #fff; }
+.nav.is-transparent .doctabs a { color: rgba(255,255,255,.82); }
+.nav.is-transparent .doctabs a:hover { background: rgba(255,255,255,.14); color: #fff; }
+.nav.is-transparent .doctabs a[aria-current="page"] { background: rgba(255,255,255,.2); color: #fff; }
