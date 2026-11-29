@@ -298,7 +298,9 @@
 .danyeo-hero {
   position: relative; overflow: hidden; isolation: isolate;
   width: 100vw; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw);
-  min-height: min(82vh, 640px);
+  /* 대문 첫 화면과 같은 방식 — 내비 아래 화면을 꽉 채운다 */
+  min-height: calc(100vh - var(--nav-h));
+  min-height: calc(100svh - var(--nav-h));
   display: flex; align-items: flex-end;
   padding: 0 20px clamp(28px, 5vh, 56px);
   color: #fff;
@@ -327,7 +329,7 @@
 @keyframes danyeoHeroBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
 .danyeo-hero + .project-history__heading { margin-top: 36px; }
 @media (max-width: 767px) {
-  .danyeo-hero { min-height: 72vh; }
+  .danyeo-hero { min-height: calc(100vh - var(--nav-h)); min-height: calc(100svh - var(--nav-h)); }
   .danyeo-hero__actions { flex-direction: column; }
   .danyeo-hero__btn { min-width: 0; }
 }
