@@ -143,4 +143,9 @@
   .rproj{grid-template-columns:repeat(2,minmax(0,1fr));gap:8pt;}
   .rproj__card{break-inside:avoid;box-shadow:none !important;}
   .rproj__tag--todo{display:none;}
+
+  /* 자기소개서 인쇄 — 문항(.cl-section) 하나당 새 페이지에서 시작,
+     중간에 걸쳐 잘리지 않게 한다 (첫 문항은 그대로 1페이지부터) */
+  .cl-section{break-before:page;page-break-before:always;}
+  .cl-section:first-of-type{break-before:auto;page-break-before:auto;}
 }
